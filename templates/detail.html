@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<a href="{{url_for('dashboard')}}">← Dashboard</a><div class="d-flex justify-content-between align-items-center mt-3 mb-4"><div><h1>{{m.name}}</h1><p class="muted">{{m.url}}</p></div><form method="post" action="{{url_for('manual_check',monitor_id=m.id)}}"><button class="btn btn-primary">Check now</button></form></div>
+<div class="card p-3 mb-4"><h5>Response time history (ms)</h5><canvas id="chart"></canvas></div>
+<div class="card p-3"><h5>Recent checks</h5><div class="table-responsive"><table class="table"><thead><tr><th>Time</th><th>Status</th><th>HTTP code</th><th>Response</th><th>Error</th></tr></thead><tbody>{% for c in checks %}<tr><td>{{c.checked_at}}</td><td>{% if c.status=='UP' %}<span class="badge badge-up">UP</span>{% else %}<span class="badge badge-down">DOWN</span>{% endif %}</td><td>{{c.status_code or '—'}}</td><td>{{c.response_ms if c.response_ms is not none else '—'}} ms</td><td>{{c.error or '—'}}</td></tr>{% endfor %}</tbody></table></div></div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script>
+new Chart(document.getElementById('chart'),{type:'line',data:{labels:{{labels|tojson}},datasets:[{label:'Response time (ms)',data:{{values|tojson}},tension:.25}]},options:{responsive:true,scales:{y:{beginAtZero:true}}}});
+</script>{% endblock %}
